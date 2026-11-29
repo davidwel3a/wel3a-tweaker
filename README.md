@@ -12,7 +12,7 @@
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 
-[العربي](#عربي) · [English](#english)
+**[wel3a.pp.ua/wel3a-tweaker](https://wel3a.pp.ua/wel3a-tweaker/)** · [العربي](#عربي) · [English](#english)
 
 <img src="docs/screenshots/booster-en.png" width="820" alt="Booster">
 
@@ -190,6 +190,7 @@ src/Wel3aTweaker/
   Core/Installer.cs           self-install / uninstall
   Core/Updater.cs             GitHub Releases updater (SHA256-verified)
   Core/Localization.cs        L.T("عربي", "English") + {l:Tr} for XAML
+website/                      the home page (wel3a.pp.ua/wel3a-tweaker): one static index.html + images
 tools/make-icon.ps1           draws the flame icon
 build.ps1 / release.ps1       build and publish
 ```
