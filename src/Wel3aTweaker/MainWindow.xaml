@@ -1,0 +1,826 @@
+<Window x:Class="Wel3aTweaker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Wel3aTweaker.Controls"
+        xmlns:l="clr-namespace:Wel3aTweaker"
+        Title="Wel3a Tweaker" Width="1240" Height="800" MinWidth="1100" MinHeight="710"
+        WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13" Icon="Assets/icon.ico"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="Frame" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="28"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ========================================================== title bar -->
+            <Border Grid.ColumnSpan="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="LangBtn" Style="{StaticResource GhostButton}" Click="Lang_Click" Margin="0,0,6,0"
+                                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:Tr Ar='تغيير اللغة', En='Change language'}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE774;" FontSize="12" Margin="0,0,7,0"/>
+                                <TextBlock Text="{l:Tr Ar='English', En='العربية'}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click"/>
+                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click"/>
+                        <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <Image Source="Assets/logo.png" Width="18" Height="18" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="{l:Tr Ar='ولعة', En='Wel3a'}" FontWeight="SemiBold" Margin="10,0,0,1" VerticalAlignment="Center"/>
+                        <TextBlock Text="Tweaker" Foreground="{StaticResource Text3Brush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        <Border Width="1" Height="14" Background="{StaticResource LineBrush}" Margin="16,0"/>
+                        <TextBlock x:Name="TitlePage" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ========================================================== sidebar -->
+            <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="10,16,10,14">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="6,0">
+                        <TextBlock Text="{l:Tr Ar='الأداء الآن', En='Live usage'}" Style="{StaticResource Label}" Margin="2,0,0,10"/>
+                        <DockPanel>
+                            <TextBlock x:Name="SideCpuText" DockPanel.Dock="Right" Text="—" Style="{StaticResource Mono}"/>
+                            <TextBlock Text="{l:Tr Ar='المعالج', En='CPU'}" FontSize="12" Foreground="{StaticResource Text2Brush}"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="SideCpuBar" Maximum="100" Margin="0,6,0,12"/>
+                        <DockPanel>
+                            <TextBlock x:Name="SideRamText" DockPanel.Dock="Right" Text="—" Style="{StaticResource Mono}"/>
+                            <TextBlock Text="{l:Tr Ar='الذاكرة', En='Memory'}" FontSize="12" Foreground="{StaticResource Text2Brush}"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="SideRamBar" Maximum="100" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Ar='القائمة', En='Menu'}" Style="{StaticResource Label}" Margin="8,0,0,8"/>
+                        <RadioButton x:Name="NavHome" Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="{l:Tr Ar='نظرة عامة', En='Overview'}" IsChecked="True" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavTweaks" Style="{StaticResource NavItem}" Tag="&#xE9E9;" Content="{l:Tr Ar='التويكات', En='Tweaks'}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavStartup" Style="{StaticResource NavItem}" Tag="&#xE7E8;" Content="{l:Tr Ar='بدء التشغيل', En='Startup apps'}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavBoost" Style="{StaticResource NavItem}" Tag="&#xE7FC;" Content="{l:Tr Ar='البوستر', En='Booster'}" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="{l:Tr Ar='التنظيف', En='Cleaner'}" Checked="Nav_Checked"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ========================================================== pages -->
+            <TabControl x:Name="Pages" Grid.Row="1" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0" SelectedIndex="0">
+                <TabControl.Template>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <!-- hidden header host: without it the TabControl never selects/shows a page on its own -->
+                            <TabPanel IsItemsHost="True" Visibility="Collapsed"/>
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </TabControl.Template>
+
+                <!-- ======================= OVERVIEW ======================= -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="28,24,28,28">
+                            <DockPanel Margin="0,0,0,20">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="{l:Tr Ar='ابدأ بوست', En='Start a boost'}" Click="QuickBoost_Click" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource PrimaryButton}" Content="{l:Tr Ar='تطبيق الإعدادات المقترحة', En='Apply recommended settings'}" Click="QuickTweaks_Click"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{l:Tr Ar='نظرة عامة', En='Overview'}" Style="{StaticResource PageTitle}"/>
+                                    <TextBlock x:Name="MachineText" Style="{StaticResource PageSub}" Text="..."/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource Panel}" Padding="16,14">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock x:Name="CpuDetail" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                                            <TextBlock Text="{l:Tr Ar='المعالج', En='CPU'}" Style="{StaticResource Label}"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="CpuBig" Text="—" FontSize="28" FontWeight="Light" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                        <c:Sparkline x:Name="CpuSpark" Height="56" Margin="0,8,0,0" FlowDirection="LeftToRight"
+                                                     Stroke="{StaticResource AccentBrush}" GridBrush="{StaticResource LineSoftBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="16,14">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock x:Name="RamDetail" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                                            <TextBlock Text="{l:Tr Ar='الذاكرة', En='Memory'}" Style="{StaticResource Label}"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="RamBig" Text="—" FontSize="28" FontWeight="Light" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                        <c:Sparkline x:Name="RamSpark" Height="56" Margin="0,8,0,0" FlowDirection="LeftToRight"
+                                                     Stroke="#8B9CF7" GridBrush="{StaticResource LineSoftBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Style="{StaticResource Panel}">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource PanelHeader}">
+                                            <TextBlock Text="{l:Tr Ar='الجهاز', En='This PC'}" Style="{StaticResource PanelTitle}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}">
+                                            <DockPanel>
+                                                <TextBlock Text="{l:Tr Ar='المعالج', En='Processor'}" Width="110" Foreground="{StaticResource Text3Brush}"/>
+                                                <TextBlock x:Name="CpuText" Text="..." TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}">
+                                            <DockPanel>
+                                                <TextBlock Text="{l:Tr Ar='كارت الشاشة', En='Graphics'}" Width="110" Foreground="{StaticResource Text3Brush}"/>
+                                                <TextBlock x:Name="GpuText" Text="..." TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}">
+                                            <DockPanel>
+                                                <TextBlock Text="{l:Tr Ar='الذاكرة', En='Memory'}" Width="110" Foreground="{StaticResource Text3Brush}"/>
+                                                <TextBlock x:Name="RamTotalText" Text="..."/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}">
+                                            <DockPanel>
+                                                <TextBlock Text="{l:Tr Ar='النظام', En='Windows'}" Width="110" Foreground="{StaticResource Text3Brush}"/>
+                                                <TextBlock x:Name="OsText" Text="..." TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" BorderThickness="0">
+                                            <DockPanel>
+                                                <TextBlock Text="{l:Tr Ar='خطة الطاقة', En='Power plan'}" Width="110" Foreground="{StaticResource Text3Brush}"/>
+                                                <TextBlock x:Name="PlanText" Text="..."/>
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource Panel}">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource PanelHeader}">
+                                            <TextBlock Text="{l:Tr Ar='الحالة', En='Status'}" Style="{StaticResource PanelTitle}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" Padding="16,8">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='عرض', En='View'}" Click="GoTweaks_Click"/>
+                                                <TextBlock Text="{l:Tr Ar='التويكات المفعّلة', En='Tweaks on'}" Width="120" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="StatTweaks" Text="—" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" Padding="16,8">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='عرض', En='View'}" Click="GoStartup_Click"/>
+                                                <TextBlock Text="{l:Tr Ar='برامج Startup', En='Startup apps'}" Width="120" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="StatStartup" Text="—" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" Padding="16,8">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='عرض', En='View'}" Click="QuickBoost_Click"/>
+                                                <TextBlock Text="{l:Tr Ar='الألعاب', En='Games'}" Width="120" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="StatGames" Text="—" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" Padding="16,8">
+                                            <DockPanel Height="28">
+                                                <TextBlock Text="{l:Tr Ar='البوست', En='Boost'}" Width="120" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <Ellipse x:Name="StatBoostDot" Width="7" Height="7" Fill="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="StatBoost" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Row}" Padding="16,8" BorderThickness="0">
+                                            <DockPanel>
+                                                <Button x:Name="LastReportBtn" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='عرض', En='View'}"
+                                                        Click="LastReport_Click" Visibility="Collapsed"/>
+                                                <TextBlock Text="{l:Tr Ar='آخر جلسة لعب', En='Last session'}" Width="120" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="StatLastSession" Text="—" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ======================= TWEAKS ======================= -->
+                <TabItem>
+                    <Grid Margin="28,24,22,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,6,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="RestorePointBtn" Click="RestorePoint_Click" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" FontSize="12" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{l:Tr Ar='نقطة استعادة', En='Restore point'}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="RevertAllBtn" Content="{l:Tr Ar='إرجاع الكل', En='Revert all'}" Click="RevertAll_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="ApplyRecBtn" Style="{StaticResource PrimaryButton}" Content="{l:Tr Ar='تطبيق المقترح', En='Apply recommended'}" Click="ApplyRecommended_Click"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Ar='التويكات', En='Tweaks'}" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Style="{StaticResource PageSub}" Text="{l:Tr Ar='أي تغيير هنا بيتحفظ قبله الإعداد الأصلي، وتقدر ترجّعه في أي وقت.', En='The original setting is saved before every change, so you can always undo it.'}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="1" Margin="0,18,6,14">
+                            <TextBlock x:Name="TweakCount" DockPanel.Dock="Right" Style="{StaticResource Label}"/>
+                            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    CornerRadius="6" Padding="2" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="FilterAll" Style="{StaticResource Segment}" Content="{l:Tr Ar='الكل', En='All'}" IsChecked="True" Checked="Filter_Checked"/>
+                                    <RadioButton x:Name="FilterRec" Style="{StaticResource Segment}" Content="{l:Tr Ar='المقترحة', En='Recommended'}" Checked="Filter_Checked"/>
+                                    <RadioButton x:Name="FilterOn" Style="{StaticResource Segment}" Content="{l:Tr Ar='المفعّلة', En='On'}" Checked="Filter_Checked"/>
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+
+                        <Border x:Name="RestartBanner" Grid.Row="2" Visibility="Collapsed" Margin="0,0,6,14"
+                                Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource WarnBrush}" BorderThickness="2,0,0,0" CornerRadius="4" Padding="14,0">
+                            <DockPanel Height="42">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='إعادة التشغيل الآن', En='Restart now'}" Click="Restart_Click"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{StaticResource WarnBrush}" Margin="0,0,10,0"/>
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Text2Brush}"
+                                           Text="{l:Tr Ar='بعض التغييرات هتشتغل بعد إعادة تشغيل الجهاز أو تسجيل الخروج.', En='Some changes take effect after a restart or sign-out.'}"/>
+                            </DockPanel>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="TweakList" Margin="0,0,6,24">
+                                <ItemsControl.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.ContainerStyle>
+                                            <Style TargetType="GroupItem">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="GroupItem">
+                                                            <StackPanel Margin="0,0,0,20">
+                                                                <DockPanel Margin="2,0,0,8">
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ItemCount}" Style="{StaticResource Label}" FlowDirection="LeftToRight"/>
+                                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Label}" FontWeight="SemiBold" Foreground="{StaticResource Text2Brush}"/>
+                                                                </DockPanel>
+                                                                <Border Style="{StaticResource Panel}" ClipToBounds="True">
+                                                                    <ItemsPresenter Margin="0,0,0,-1"/>
+                                                                </Border>
+                                                            </StackPanel>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </GroupStyle.ContainerStyle>
+                                    </GroupStyle>
+                                </ItemsControl.GroupStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Row}" Padding="16,13">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,24,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                        <Border Style="{StaticResource Tag}" BorderBrush="#5A3A24"
+                                                                Visibility="{Binding Recommended, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{l:Tr Ar='مقترح', En='Recommended'}" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                                                        </Border>
+                                                        <Border Style="{StaticResource Tag}"
+                                                                Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{l:Tr Ar='ريستارت', En='Restart'}" FontSize="10.5" Foreground="{StaticResource Text3Brush}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Desc}" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock x:Name="state" Grid.Column="1" Text="{l:Tr Ar='مفعّل', En='On'}" FontSize="11.5" Foreground="{StaticResource OkBrush}"
+                                                           VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Hidden"/>
+                                                <CheckBox Grid.Column="2" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                                          IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding IsIdle}"
+                                                          Click="TweakToggle_Click"/>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                                <Setter TargetName="state" Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ======================= STARTUP ======================= -->
+                <TabItem>
+                    <Grid Margin="28,24,22,20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,6,0">
+                            <Button DockPanel.Dock="Right" Click="RefreshStartup_Click" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" FontSize="11" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{l:Tr Ar='تحديث', En='Refresh'}"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Ar='بدء التشغيل', En='Startup apps'}" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Style="{StaticResource PageSub}"
+                                           Text="{l:Tr Ar='البرامج اللي بتفتح لوحدها مع الويندوز. كل ما تقفل منها أكتر، الجهاز بيفتح أسرع ويفضل أخف.', En='Apps that start with Windows. The fewer you keep, the faster your PC boots and the lighter it stays.'}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="1" Margin="0,16,6,12">
+                            <TextBlock x:Name="StartupCount" DockPanel.Dock="Right" Style="{StaticResource Label}"/>
+                            <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                                       Text="{l:Tr Ar='بنقفلها بنفس طريقة Task Manager: مفيش حاجة بتتمسح، وتقدر ترجّعها من هنا أو من Task Manager.', En='Turned off the same way Task Manager does it: nothing is deleted, and you can turn it back on here or in Task Manager.'}"/>
+                        </DockPanel>
+
+                        <Border Grid.Row="2" Style="{StaticResource Panel}" Margin="0,0,6,0">
+                            <Grid>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="StartupList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Row}" Padding="16,11">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid Width="28" Height="28" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                            <Border x:Name="tile" CornerRadius="6" Background="{StaticResource Surface3Brush}" Visibility="Collapsed">
+                                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7C3;" FontSize="12" HorizontalAlignment="Center" Foreground="{StaticResource Text3Brush}"/>
+                                                            </Border>
+                                                            <Image Source="{Binding Icon}" Width="24" Height="24" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                            <TextBlock x:Name="name" Text="{Binding Name, Converter={StaticResource Ltr}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding Details}" FontSize="11.5" Foreground="{StaticResource Text3Brush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding Command}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" Text="{Binding RunningText}" Style="{StaticResource Mono}" Foreground="{StaticResource Text3Brush}" Margin="0,0,16,0"/>
+                                                        <CheckBox Grid.Column="3" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                                                  IsChecked="{Binding Enabled, Mode=OneWay}" IsEnabled="{Binding IsIdle}" Click="StartupToggle_Click"/>
+                                                    </Grid>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                        <Setter TargetName="tile" Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                        <Setter TargetName="name" Property="Foreground" Value="{StaticResource Text2Brush}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <TextBlock x:Name="StartupEmpty" Style="{StaticResource Desc}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Text="{l:Tr Ar='بنحمّل...', En='Loading...'}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- ======================= BOOSTER ======================= -->
+                <TabItem>
+                    <Grid Margin="28,24,28,20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,18">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="BoostChip" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,10,0"
+                                        Background="{StaticResource AccentSoftBrush}" BorderBrush="#5A3A24" BorderThickness="1" CornerRadius="6" Padding="10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{l:Tr Ar='البوست نشط', En='Boost active'}" Foreground="{StaticResource AccentBrush}" FontSize="12" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Button x:Name="InGameBtn" Click="InGameBoost_Click" Height="34" Padding="12,0"
+                                        ToolTip="{l:Tr Ar='بوست للعبة المفتوحة دلوقتي من غير ما تقفلها. تقدر تدوس Ctrl+Alt+B وانت جوه اللعبة.', En='Boost the game that is already running, without closing it. You can also press Ctrl+Alt+B inside the game.'}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{l:Tr Ar='بوست أثناء اللعب', En='Boost while playing'}" VerticalAlignment="Center"/>
+                                        <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
+                                                Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                            <TextBlock Text="Ctrl+Alt+B" Style="{StaticResource Mono}" FontSize="10.5"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Ar='البوستر', En='Booster'}" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Style="{StaticResource PageSub}"
+                                           Text="{l:Tr Ar='بيجهّز الجهاز قبل اللعبة، ولما تقفلها بيرجّع كل حاجة زي ما كانت. ولو اللعبة مفتوحة أصلاً دوس Ctrl+Alt+B من جوّاها.', En='Gets your PC ready before the game and puts everything back when you close it. If the game is already open, press Ctrl+Alt+B inside it.'}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="370"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="150"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- games -->
+                                <Border Style="{StaticResource Panel}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Style="{StaticResource PanelHeader}">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button x:Name="ScanBtn" Click="ScanGames_Click" Height="28" Padding="10,0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Margin="0,0,7,0"/>
+                                                            <TextBlock Text="{l:Tr Ar='بحث تلقائي', En='Find games'}"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Click="AddGame_Click" Height="28" Padding="10,0" Margin="6,0,0,0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                                                            <TextBlock Text="{l:Tr Ar='إضافة', En='Add'}"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="RemoveGame_Click" ToolTip="{l:Tr Ar='حذف من القائمة', En='Remove from list'}" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{l:Tr Ar='الألعاب', En='Games'}" Style="{StaticResource PanelTitle}"/>
+                                                    <TextBlock x:Name="GameCount" Style="{StaticResource Label}" Margin="8,0,0,0"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <Grid>
+                                            <ListBox x:Name="GameList" Padding="0,6" SelectionChanged="GameList_SelectionChanged">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel>
+                                                            <Grid Width="30" Height="30" Margin="0,0,12,0">
+                                                                <Border x:Name="tile" CornerRadius="6" Background="{StaticResource Surface3Brush}" Visibility="Collapsed">
+                                                                    <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                               FontWeight="SemiBold" Foreground="{StaticResource Text2Brush}"/>
+                                                                </Border>
+                                                                <Image Source="{Binding Icon}" Width="26" Height="26" FlowDirection="LeftToRight"
+                                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </Grid>
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Name, Converter={StaticResource Ltr}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{StaticResource Text3Brush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                                <Setter TargetName="tile" Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <StackPanel x:Name="NoGamesHint" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340">
+                                                <TextBlock Text="{l:Tr Ar='مفيش ألعاب لسه', En='No games yet'}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                <TextBlock Style="{StaticResource Desc}" TextAlignment="Center" Margin="0,6,0,14"
+                                                           Text="{l:Tr Ar='دوس &quot;بحث تلقائي&quot; وهنجيب الألعاب المتسطّبة من Steam و Epic و Riot و GOG و Ubisoft، أو ضيف لعبة بنفسك.', En='Press &quot;Find games&quot; to pick up your installed games from Steam, Epic, Riot, GOG and Ubisoft, or add one yourself.'}"/>
+                                                <Button Style="{StaticResource PrimaryButton}" Content="{l:Tr Ar='ابحث عن ألعابي', En='Find my games'}" Click="ScanGames_Click" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- launch bar -->
+                                <Border Grid.Row="2" Style="{StaticResource Panel}" Padding="16,14">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="RestoreBtn" Content="{l:Tr Ar='إرجاع', En='Restore'}" Click="BoostRestore_Click" Height="36" Margin="0,0,8,0"
+                                                    ToolTip="{l:Tr Ar='يرجّع خطة الطاقة والخدمات والبرامج اللي اتقفلت', En='Puts the power plan, services and closed apps back'}"/>
+                                            <Button x:Name="BoostOnlyBtn" Content="{l:Tr Ar='بوست فقط', En='Boost only'}" Click="BoostOnly_Click" Height="36" Margin="0,0,8,0"
+                                                    ToolTip="{l:Tr Ar='يجهّز الجهاز من غير ما يفتح لعبة', En='Prepares the PC without launching a game'}"/>
+                                            <Button x:Name="BoostLaunchBtn" Style="{StaticResource PrimaryButton}" Click="BoostLaunch_Click" Height="36" Padding="18,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="11" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{l:Tr Ar='تشغيل مع البوست', En='Boost and play'}"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock x:Name="SelectedGameName" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                            <DockPanel Margin="0,8,0,0">
+                                                <TextBlock Text="{l:Tr Ar='العملية', En='Process'}" Style="{StaticResource Label}" Margin="0,0,10,0"/>
+                                                <TextBox x:Name="ProcBox" MaxWidth="200" HorizontalAlignment="Stretch"
+                                                         FontFamily="{StaticResource MonoFont}" FontSize="12" LostFocus="ProcBox_LostFocus"
+                                                         ToolTip="{l:Tr Ar='اسم العملية في Task Manager (من غير .exe). بنستخدمه عشان نعرف إمتى اللعبة اتقفلت.', En='The process name in Task Manager (without .exe). Used to know when the game closes.'}"
+                                                         Text="{Binding SelectedItem.ProcessName, ElementName=GameList, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- log -->
+                                <Border Grid.Row="4" Style="{StaticResource Panel}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Style="{StaticResource PanelHeader}" Height="38">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:Tr Ar='مسح', En='Clear'}" Height="24" Click="ClearLog_Click"/>
+                                                <TextBlock Text="{l:Tr Ar='السجل', En='Log'}" Style="{StaticResource PanelTitle}" FontSize="12"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" Padding="16,8">
+                                            <ItemsControl x:Name="LogList">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel Margin="0,2">
+                                                            <Ellipse Width="6" Height="6" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                            <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{Binding TextBrush}" TextWrapping="Wrap"/>
+                                                        </DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- side column -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Style="{StaticResource Panel}">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource PanelHeader}">
+                                            <TextBlock Text="{l:Tr Ar='قبل التشغيل', En='Before launching'}" Style="{StaticResource PanelTitle}"/>
+                                        </Border>
+                                        <StackPanel Margin="0,6">
+                                            <CheckBox x:Name="OptCloseApps" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='إغلاق/تخفيض البرامج المحددة', En='Close / lower the selected apps'}"/>
+                                            <CheckBox x:Name="OptServices" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='إيقاف التحديثات والفهرسة مؤقتاً', En='Pause updates and indexing'}"/>
+                                            <CheckBox x:Name="OptPower" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='خطة طاقة أعلى أداء', En='Maximum performance power plan'}"/>
+                                            <CheckBox x:Name="OptRam" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='تفريغ الذاكرة', En='Free up memory'}"/>
+                                            <CheckBox x:Name="OptDns" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='مسح كاش الـ DNS', En='Flush DNS cache'}"/>
+                                            <CheckBox x:Name="OptPriority" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='أولوية عالية للعبة', En='High priority for the game'}"/>
+                                            <CheckBox x:Name="OptGpu" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='كارت الشاشة الأقوى', En='Use the faster GPU'}"/>
+                                            <CheckBox x:Name="OptAutoRestore" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='إرجاع تلقائي بعد اللعب', En='Restore automatically after playing'}"/>
+                                            <CheckBox x:Name="OptReopen" Style="{StaticResource SwitchRow}" Content="{l:Tr Ar='إعادة فتح البرامج بعد اللعب', En='Reopen closed apps after playing'}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Row="2" Style="{StaticResource Panel}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Style="{StaticResource PanelHeader}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="RefreshApps_Click" ToolTip="{l:Tr Ar='تحديث', En='Refresh'}"/>
+                                                <TextBlock Text="{l:Tr Ar='البرامج وقت اللعب', En='Apps while playing'}" Style="{StaticResource PanelTitle}"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Desc}" FontSize="11.5" Margin="16,10,16,4"
+                                                   Text="{l:Tr Ar='اختار لكل برنامج: يفضل زي ما هو، أو تتخفّض أولويته (يفضل شغال، زي Discord للفويس)، أو يتقفل.', En='For each app choose: leave it, lower its priority (keeps running, like Discord for voice), or close it.'}"/>
+                                        <ListBox x:Name="AppList" Padding="0,4">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Right" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}"
+                                                                BorderThickness="1" CornerRadius="5" Padding="1" VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <RadioButton Style="{StaticResource MiniSegment}" GroupName="{Binding Name}" IsChecked="{Binding IsNone}"
+                                                                             Content="{l:Tr Ar='سيبه', En='Keep'}"/>
+                                                                <RadioButton Style="{StaticResource MiniSegmentWarn}" GroupName="{Binding Name}" IsChecked="{Binding IsLower}"
+                                                                             Content="{l:Tr Ar='خفّض', En='Lower'}"/>
+                                                                <RadioButton Style="{StaticResource MiniSegmentErr}" GroupName="{Binding Name}" IsChecked="{Binding IsClose}"
+                                                                             Content="{l:Tr Ar='اقفل', En='Close'}"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                                            <TextBlock Text="{Binding Name, Converter={StaticResource Ltr}}" TextTrimming="CharacterEllipsis" FontSize="12.5"/>
+                                                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mono}" FontSize="10.5" Foreground="{StaticResource Text3Brush}" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <!-- ======================= CLEANER ======================= -->
+                <TabItem>
+                    <Grid Margin="28,24,28,20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,18">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="CleanScanBtn" Content="{l:Tr Ar='فحص', En='Scan'}" Click="Scan_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="CleanBtn" Style="{StaticResource PrimaryButton}" Content="{l:Tr Ar='تنظيف المحدد', En='Clean selected'}" Click="Clean_Click"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Ar='التنظيف', En='Cleaner'}" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Style="{StaticResource PageSub}" Text="{l:Tr Ar='بيمسح الملفات اللي ملهاش لازمة بس. أي ملف مفتوح دلوقتي بيتساب زي ما هو.', En='Removes only files you do not need. Anything currently in use is left alone.'}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Grid.Row="1" Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <Border Style="{StaticResource PanelHeader}" Height="38">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{l:Tr Ar='الحجم', En='Size'}" Style="{StaticResource Label}" Width="90" TextAlignment="Left"/>
+                                        <TextBlock Text="{l:Tr Ar='العنصر', En='Item'}" Style="{StaticResource Label}"/>
+                                    </DockPanel>
+                                </Border>
+                                <ItemsControl x:Name="CleanList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource Row}" Padding="16,12">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Width="90" Style="{StaticResource Mono}"
+                                                               FontSize="12.5" Foreground="{StaticResource TextBrush}" TextAlignment="Right"/>
+                                                    <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13"/>
+                                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Desc}" Margin="0,3,0,0"/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Padding="16,0" Height="44" Background="{StaticResource Surface2Brush}" CornerRadius="0,0,8,8">
+                                    <DockPanel>
+                                        <TextBlock x:Name="CleanTotal" DockPanel.Dock="Right" Width="90" Text="—" Style="{StaticResource Mono}"
+                                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextAlignment="Right"/>
+                                        <TextBlock Text="{l:Tr Ar='إجمالي المحدد', En='Selected total'}" VerticalAlignment="Center" Foreground="{StaticResource Text2Brush}"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+
+            <!-- ========================================================== status bar -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+                <DockPanel Margin="14,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="UpdateBtn" Style="{StaticResource GhostButton}" Height="22" Padding="8,0" Margin="0,0,12,0"
+                                Visibility="Collapsed" Click="Update_Click" Foreground="{StaticResource AccentBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" FontSize="10" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="UpdateText" FontSize="11.5"/>
+                            </StackPanel>
+                        </Button>
+                        <StackPanel x:Name="BoostIndicator" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,16,0">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{l:Tr Ar='البوست نشط', En='Boost active'}" FontSize="11.5" Foreground="{StaticResource AccentBrush}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE83D;" FontSize="11" Foreground="{StaticResource Text3Brush}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{l:Tr Ar='مسؤول', En='Administrator'}" FontSize="11.5" Foreground="{StaticResource Text3Brush}"/>
+                        <TextBlock x:Name="VersionLabel" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Text3Brush}" Margin="14,0,0,0"/>
+                    </StackPanel>
+                    <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{StaticResource OkBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Text="{l:Tr Ar='جاهز', En='Ready'}" FontSize="11.5" Foreground="{StaticResource Text2Brush}" Margin="8,0,0,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ========================================================== session report -->
+            <Grid x:Name="ReportLayer" Grid.RowSpan="3" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#A6000000">
+                <Border Width="520" Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource ControlLineBrush}" BorderThickness="1"
+                        CornerRadius="10" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel>
+                        <StackPanel Margin="22,20,22,4">
+                            <TextBlock Text="{l:Tr Ar='ملخص جلسة اللعب', En='Session summary'}" Style="{StaticResource Label}"/>
+                            <TextBlock x:Name="RepGame" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="RepWhen" Style="{StaticResource Desc}" FontSize="12" Margin="0,2,0,16"/>
+
+                            <UniformGrid Columns="4" Margin="-4,0">
+                                <Border Style="{StaticResource Panel}" Margin="4" Padding="12,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Tr Ar='مدة اللعب', En='Played'}" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="RepDuration" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Panel}" Margin="4" Padding="12,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Tr Ar='متوسط المعالج', En='Avg CPU'}" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="RepCpu" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Panel}" Margin="4" Padding="12,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Tr Ar='أعلى ذاكرة', En='Peak memory'}" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="RepRam" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Panel}" Margin="4" Padding="12,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Tr Ar='ذاكرة اتوفّرت', En='Memory freed'}" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="RepFreed" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock x:Name="RepGameCpu" Style="{StaticResource Desc}" Margin="0,14,0,0"/>
+                            <TextBlock Text="{l:Tr Ar='أكتر برامج استهلكت المعالج في الخلفية', En='Background apps that used the most CPU'}" Style="{StaticResource PanelTitle}" Margin="0,14,0,6"/>
+                            <ItemsControl x:Name="RepTop">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Style="{StaticResource Mono}"/>
+                                                <TextBlock Text="{Binding Name, Converter={StaticResource Ltr}}"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="RepTip" Style="{StaticResource Desc}" FontSize="12" Margin="0,10,0,16"/>
+                        </StackPanel>
+                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                                CornerRadius="0,0,10,10" Padding="16,12">
+                            <Button Style="{StaticResource PrimaryButton}" Content="{l:Tr Ar='تمام', En='Done'}" Click="CloseReport_Click" MinWidth="90" HorizontalAlignment="Right"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ========================================================== dialog layer -->
+            <Grid x:Name="DialogLayer" Grid.RowSpan="3" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#A6000000">
+                <Border Width="440" Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource ControlLineBrush}" BorderThickness="1"
+                        CornerRadius="10" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel>
+                        <StackPanel Margin="22,20,22,20">
+                            <TextBlock x:Name="DlgTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="DlgText" Style="{StaticResource Desc}" FontSize="13" Margin="0,10,0,0" LineHeight="21"/>
+                        </StackPanel>
+                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                                CornerRadius="0,0,10,10" Padding="16,12">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="DlgPrimary" Style="{StaticResource PrimaryButton}" Click="Dlg_Click" MinWidth="90"/>
+                                <Button x:Name="DlgSecondary" Click="Dlg_Click" Margin="8,0,0,0" MinWidth="80"/>
+                                <Button x:Name="DlgThird" Click="Dlg_Click" Margin="8,0,0,0" MinWidth="80"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
